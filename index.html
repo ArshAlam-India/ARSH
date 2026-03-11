@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Arsh</title>
+    <style>
+        :root {
+            --bg-color: #ffffff;
+            --sidebar-bg: #f0f4f9;
+            --text-color: #1f1f1f;
+            --text-secondary: #444746;
+            --border-color: #e3e3e3;
+            --input-bg: #f0f4f9;
+            --accent-color: #0b57d0;
+            --msg-user: #f0f4f9;
+            --msg-arsh: #ffffff;
+        }
+
+        [data-theme="dark"] {
+            --bg-color: #131314;
+            --sidebar-bg: #1e1f20;
+            --text-color: #e3e3e3;
+            --text-secondary: #c4c7c5;
+            --border-color: #444746;
+            --input-bg: #1e1f20;
+            --accent-color: #a8c7fa;
+            --msg-user: #1e1f20;
+            --msg-arsh: #131314;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            display: flex;
+            height: 100vh;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            overflow: hidden;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 260px;
+            background-color: var(--sidebar-bg);
+            display: flex;
+            flex-direction: column;
+            padding: 20px 15px;
+            transition: width 0.3s;
+            border-right: 1px solid var(--border-color);
+        }
+
+        .sidebar-top { flex-grow: 1; }
+        
+        .new-chat-btn {
+            background-color: var(--input-bg);
+            color: var(--text-color);
+            border: 1px solid var(--border-color);
+            padding: 12px 20px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            width: fit-content;
+        }
+
+        .new-chat-btn:hover { background-color: var(--border-color); }
+
+        .settings-btn {
+            background: none;
+            border: none;
+            color: var(--text-color);
+            cursor: pointer;
+            padding: 10px;
+            border-radius: 8px;
+            text-align: left;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .settings-btn:hover { background-color: var(--border-color); }
+
+        /* Main Content */
+        .main-content {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        header {
+            padding: 20px;
+            font-size: 22px;
+            font-weight: 600;
+            color: var(--text-color);
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .chat-container {
+            flex-grow: 1;
+            overflow-y: auto;
+            padding: 20px 15%;
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+        }
+
+        .message {
+            display: flex;
+            gap: 15px;
+            line-height: 1.6;
+        }
+
+        .message.user { flex-direction: row-reverse; }
+        
+        .message-content {
+            max-width: 80%;
+            padding: 15px;
+            border-radius: 12px;
+            word-wrap: break-word;
+        }
+
+        .message.user .message-content {
+            background-color: var(--msg-user);
+            border-bottom-right-radius: 4px;
+        }
+
+        .message.arsh .message-content {
+            background-color: var(--msg-arsh);
+        }
+
+        .message img {
+            max-width: 200px;
+            border-radius: 8px;
+            margin-top: 10px;
+            display: block;
+        }
+
+        /* Input Area */
+        .input-wrapper {
+            padding: 20px 15%;
+            background: linear-gradient(180deg, transparent, var(--bg-color) 20%);
+        }
+
+        .input-box {
+            display: flex;
+            align-items: center;
+            background-color: var(--input-bg);
+            border-radius: 30px;
+            padding: 10px 20px;
+            gap: 15px;
+            border: 1px solid var(--border-color);
+        }
+
+        .input-box input[type="file"] { display: none; }
+        
+        .attach-btn, .send-btn {
+            background: none;
+            border: none;
+            color: var(--text-color);
+            cursor: pointer;
+            font-size: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .input-box textarea {
+            flex-grow: 1;
+            background: none;
+            border: none;
+            color: var(--text-color);
+            font-size: 16px;
+            resize: none;
+            outline: none;
+            height: 24px;
+            max-height: 150px;
+            padding-top: 2px;
+        }
+
+        /* Settings Modal */
+        .modal-overlay {
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.5);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal {
+            background-color: var(--sidebar-bg);
+            padding: 30px;
+            border-radius: 16px;
+            width: 400px;
+            border: 1px solid var(--border-color);
+        }
+
+        .modal h2 { margin-bottom: 20px; }
+        
+        .form-group {
+            margin-bottom: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .form-group input, .form-group select {
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            background-color: var(--bg-color);
+            color: var(--text-color);
+        }
+
+        .modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+
+        .btn {
+            padding: 10px 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            border: none;
+            font-weight: 500;
+        }
+
+        .btn-primary { background-color: var(--accent-color); color: #fff; }
+        .btn-secondary { background-color: transparent; color: var(--text-color); border: 1px solid var(--border-color); }
+
+        #file-preview-area {
+            font-size: 12px;
+            color: var(--accent-color);
+            margin-bottom: 5px;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="sidebar">
+        <div class="sidebar-top">
+            <button class="new-chat-btn" onclick="location.reload()">
+                <span>+</span> New chat
+            </button>
+        </div>
+        <button class="settings-btn" id="open-settings">
+            ⚙️ Settings
+        </button>
+    </nav>
+
+    <main class="main-content">
+        <header>
+            <div>Arsh</div>
+        </header>
+
+        <div class="chat-container" id="chat-container">
+            <div class="message arsh">
+                <div class="message-content">Hello, Developer. How can I help you today?</div>
+            </div>
+        </div>
+
+        <div class="input-wrapper">
+            <div id="file-preview-area"></div>
+            <div class="input-box">
+                <label class="attach-btn" for="file-upload">📎</label>
+                <input type="file" id="file-upload" accept="image/*,.txt,.csv,.md,.json" multiple>
+                <textarea id="chat-input" rows="1" placeholder="Ask Arsh..."></textarea>
+                <button class="send-btn" id="send-btn">➤</button>
+            </div>
+        </div>
+
+        <div class="modal-overlay" id="settings-modal">
+            <div class="modal">
+                <h2>Settings</h2>
+                <div class="form-group">
+                    <label>Theme</label>
+                    <select id="theme-select">
+                        <option value="dark">Dark</option>
+                        <option value="light">Light</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>API Key</label>
+                    <input type="password" id="api-key-input" placeholder="Paste your API key here">
+                </div>
+                <div class="modal-actions">
+                    <button class="btn btn-secondary" id="close-settings">Cancel</button>
+                    <button class="btn btn-primary" id="save-settings">Save</button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // DOM Elements
+        const chatContainer = document.getElementById('chat-container');
+        const chatInput = document.getElementById('chat-input');
+        const sendBtn = document.getElementById('send-btn');
+        const fileUpload = document.getElementById('file-upload');
+        const filePreviewArea = document.getElementById('file-preview-area');
+        const settingsModal = document.getElementById('settings-modal');
+        const openSettingsBtn = document.getElementById('open-settings');
+        const closeSettingsBtn = document.getElementById('close-settings');
+        const saveSettingsBtn = document.getElementById('save-settings');
+        const themeSelect = document.getElementById('theme-select');
+        const apiKeyInput = document.getElementById('api-key-input');
+
+        // State Variables
+        let apiKey = localStorage.getItem('arsh_api_key') || '';
+        let currentTheme = localStorage.getItem('arsh_theme') || 'dark';
+        let attachedFiles = []; 
+        let chatHistory = []; // To maintain context if needed
+
+        // Initialize Settings
+        document.documentElement.setAttribute('data-theme', currentTheme);
+        themeSelect.value = currentTheme;
+        apiKeyInput.value = apiKey;
+
+        // Auto-resize textarea
+        chatInput.addEventListener('input', function() {
+            this.style.height = '24px';
+            this.style.height = (this.scrollHeight) + 'px';
+        });
+
+        // Settings Logic
+        openSettingsBtn.addEventListener('click', () => settingsModal.style.display = 'flex');
+        closeSettingsBtn.addEventListener('click', () => settingsModal.style.display = 'none');
+        
+        saveSettingsBtn.addEventListener('click', () => {
+            apiKey = apiKeyInput.value.trim();
+            currentTheme = themeSelect.value;
+            
+            localStorage.setItem('arsh_api_key', apiKey);
+            localStorage.setItem('arsh_theme', currentTheme);
+            document.documentElement.setAttribute('data-theme', currentTheme);
+            
+            settingsModal.style.display = 'none';
+        });
+
+        // File handling logic
+        fileUpload.addEventListener('change', async (e) => {
+            const files = Array.from(e.target.files);
+            attachedFiles = [];
+            filePreviewArea.innerHTML = '';
+
+            for (let file of files) {
+                if (file.type.startsWith('image/')) {
+                    const reader = new FileReader();
+                    reader.onload = (e) => attachedFiles.push({ type: 'image_url', image_url: { url: e.target.result } });
+                    reader.readAsDataURL(file);
+                } else {
+                    // Handle raw text files (.txt, .md, .csv)
+                    const text = await file.text();
+                    attachedFiles.push({ type: 'text', text: `\n[File Content: ${file.name}]\n${text}\n` });
+                }
+                filePreviewArea.innerHTML += `<span>📎 ${file.name} </span>`;
+            }
+            if (files.length > 0) filePreviewArea.style.display = 'block';
+        });
+
+        // Chat Logic
+        async function sendMessage() {
+            const text = chatInput.value.trim();
+            if (!text && attachedFiles.length === 0) return;
+
+            // Strict block: No API Key = No Answer
+            if (!apiKey) {
+                alert("Please add your API key in Settings before chatting.");
+                openSettingsBtn.click();
+                return;
+            }
+
+            // Construct Message Content
+            let messageContent = [];
+            if (text) messageContent.push({ type: 'text', text: text });
+            if (attachedFiles.length > 0) {
+                messageContent = messageContent.concat(attachedFiles);
+            }
+
+            // Append User Message to UI
+            appendMessage('user', text, attachedFiles);
+            
+            // Clean up input
+            chatInput.value = '';
+            chatInput.style.height = '24px';
+            filePreviewArea.style.display = 'none';
+            filePreviewArea.innerHTML = '';
+            const tempFiles = [...attachedFiles];
+            attachedFiles = [];
+            fileUpload.value = '';
+
+            // Add loading state
+            const loadingId = appendMessage('arsh', 'Thinking...');
+
+            try {
+                // OpenRouter / Standard OpenAI API configuration
+                // Change the URL if you are using Google Gemini's direct REST API format
+                const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${apiKey}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        model: "google/gemini-2.5-pro", // Change model string as needed
+                        messages: [
+                            ...chatHistory,
+                            { role: "user", content: messageContent }
+                        ]
+                    })
+                });
+
+                if (!response.ok) throw new Error(`API Error: ${response.status}`);
+                
+                const data = await response.json();
+                const aiResponseText = data.choices[0].message.content;
+
+                // Update UI and History
+                updateMessage(loadingId, aiResponseText);
+                chatHistory.push({ role: "user", content: messageContent });
+                chatHistory.push({ role: "assistant", content: aiResponseText });
+
+            } catch (error) {
+                updateMessage(loadingId, `Error: ${error.message}. Please check your API key and connection.`);
+            }
+        }
+
+        // UI Helpers for Messages
+        function appendMessage(sender, text, files = []) {
+            const msgDiv = document.createElement('div');
+            msgDiv.className = `message ${sender}`;
+            const msgId = 'msg-' + Date.now();
+            msgDiv.id = msgId;
+            
+            let html = `<div class="message-content"><strong>${sender === 'user' ? 'You' : 'Arsh'}</strong><br/>${escapeHTML(text).replace(/\n/g, '<br>')}`;
+            
+            files.forEach(f => {
+                if (f.type === 'image_url') {
+                    html += `<img src="${f.image_url.url}" alt="attached image">`;
+                }
+            });
+            
+            html += `</div>`;
+            msgDiv.innerHTML = html;
+            chatContainer.appendChild(msgDiv);
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+            return msgId;
+        }
+
+        function updateMessage(id, text) {
+            const msgDiv = document.getElementById(id);
+            if (msgDiv) {
+                msgDiv.querySelector('.message-content').innerHTML = `<strong>Arsh</strong><br/>${escapeHTML(text).replace(/\n/g, '<br>')}`;
+            }
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+
+        function escapeHTML(str) {
+            return str.replace(/[&<>'"]/g, tag => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'
+            }[tag] || tag));
+        }
+
+        // Event Listeners for submission
+        sendBtn.addEventListener('click', sendMessage);
+        chatInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                sendMessage();
+            }
+        });
+    </script>
+</body>
+</html>
